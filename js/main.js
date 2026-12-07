@@ -21,8 +21,24 @@
   };
   var waLink = function (text) { return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); };
 
+  // Play-once reveals use IntersectionObserver: no layout reads, and it batches
+  // elements that enter together so they can be staggered. bottomCut is the % of
+  // the viewport bottom an element must pass before it counts as entered.
+  function onEnter(els, fn, bottomCut) {
+    if (!("IntersectionObserver" in window)) { fn(els); return; }
+    var io = new IntersectionObserver(function (entries) {
+      var batch = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+      if (!batch.length) return;
+      batch.forEach(function (t) { io.unobserve(t); });
+      fn(batch);
+    }, { rootMargin: "0px 0px -" + (bottomCut || 0) + "% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
   function safe(name, fn) {
+    var t = performance.now();
     try { return fn(); } catch (err) { console.error("[Durga] " + name + " failed:", err); }
+    finally { if (performance.measure) performance.measure("df:" + name, { start: t }); }
   }
 
   // From here on, this script decides when the loader leaves.
@@ -33,7 +49,6 @@
     html.classList.add("loaded");
     var loader = $("#loader");
     if (loader) loader.hidden = true;
-    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
 
   var animateFilter = null; // set by the gallery animation when GSAP is available
@@ -55,14 +70,29 @@
   gsap.registerPlugin.apply(gsap, plugins);
   if (ST) ST.config({ ignoreMobileResize: true });
 
+  // A long setup frame must never make an animation jump ahead.
+  gsap.ticker.lagSmoothing(100, 33);
+
+  // The intro always starts at the top of the page.
+  if ("scrollRestoration" in history && !location.hash) {
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- Loader + hero ---------- */
+  // Scroll scenes are expensive to build (layout reads, pin spacers, text splitting).
+  // With the loader they are built while the filled sofa holds still, so the cost
+  // never shows as a dropped frame. Without the loader they are built right away.
   var heroTl;
+  var scenesBuilt = false;
+  var tHero = performance.now();
   try {
     heroTl = buildHero();
     if (html.classList.contains("loading") && window.DrawSVGPlugin) {
-      runLoader(heroTl);
+      runLoader(heroTl, setupScenes);
     } else {
       endLoading();
+      setupScenes();
       heroTl.play();
     }
   } catch (err) {
@@ -70,15 +100,21 @@
     gsap.globalTimeline.clear();
     gsap.set(".hero, .hero *, #topbar, .mobile-cta", { clearProps: "all" });
     endLoading();
+    setupScenes();
   }
+  if (performance.measure) performance.measure("df:hero+loader", { start: tHero });
   // Last resort: if the hero intro never started, finish it instantly.
   setTimeout(function () {
+    setupScenes();
     if (heroTl && heroTl.progress() === 0) heroTl.progress(1);
     if (html.classList.contains("loading")) endLoading();
   }, 4000);
+  safe("magnetic buttons", setupMagnetic);
 
   /* ---------- Scroll scenes, created in page order ---------- */
-  if (ST) {
+  function setupScenes() {
+    if (scenesBuilt || !ST) return;
+    scenesBuilt = true;
     safe("hero scroll", heroScroll);
     safeSection("categories", "#collections", setupCategories);
     safeSection("custom process", "#custom", setupProcess);
@@ -86,14 +122,14 @@
     safe("rating", setupRating);
     safe("map", setupMap);
     safe("reveals", setupReveals);
-    ST.sort();
-    ST.refresh();
-    window.addEventListener("load", function () { ST.refresh(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ST.refresh(); });
+    ST.sort(); // keep refresh order matching page order
+    if (document.fonts && document.fonts.status !== "loaded") {
+      document.fonts.ready.then(function () { ST.refresh(); });
+    }
   }
-  safe("magnetic buttons", setupMagnetic);
 
   function safeSection(name, sel, fn) {
+    var t = performance.now();
     try { fn(); } catch (err) {
       console.error("[Durga] " + name + " failed, showing the static version.", err);
       var el = $(sel);
@@ -102,6 +138,7 @@
         gsap.set($$("[style]", el), { clearProps: "opacity,visibility,strokeDasharray,strokeDashoffset" });
       }
     }
+    if (performance.measure) performance.measure("df:" + name, { start: t });
   }
 
   /* =========================================================
@@ -282,7 +319,7 @@
      1. LOADER: sofa draws line by line, fills with colour, then lifts away.
         About 1.8s. Tap anywhere or press Skip to jump ahead.
      ========================================================= */
-  function runLoader(hero) {
+  function runLoader(hero, buildScenes) {
     var loader = $("#loader");
     var sofa = $(".loader__sofa", loader);
     var strokes = $$(".s", sofa);
@@ -291,12 +328,13 @@
     gsap.set(strokes, { drawSVG: "0%" });
     gsap.set(sofa, { autoAlpha: 1 });
 
+    // The brand name is visible from the first paint; only the sofa animates.
     var tl = gsap.timeline({ onComplete: endLoading });
-    tl.to(strokes, { drawSVG: "100%", duration: 0.5, stagger: 0.045, ease: "power2.inOut" }, 0)
-      .from(".loader__brand, .loader__place", { y: 12, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 0.1)
-      .to(fills, { fillOpacity: 1, duration: 0.32, stagger: 0.03, ease: "power1.out" }, 0.72)
-      .to(strokes, { stroke: "rgba(245,237,225,0.45)", duration: 0.3 }, 0.8)
-      .addLabel("exit", 1.18)
+    tl.to(strokes, { drawSVG: "100%", duration: 0.45, stagger: 0.04, ease: "power2.inOut" }, 0)
+      .to(fills, { fillOpacity: 1, duration: 0.3, stagger: 0.025, ease: "power1.out" }, 0.62)
+      .to(strokes, { stroke: "rgba(245,237,225,0.45)", duration: 0.3 }, 0.7)
+      .add(function () { buildScenes(); }, 1.0) // the screen holds still here
+      .addLabel("exit", 1.05)
       .add(function () { hero.play(); }, "exit")
       .to(".loader__inner", { y: -50, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, "exit")
       .to(loader, { yPercent: -100, duration: 0.62, ease: "expo.inOut" }, "exit");
@@ -479,12 +517,9 @@
     if (!cards.length) return;
 
     gsap.set(cards, { autoAlpha: 0, y: 40 });
-    ST.batch(cards, {
-      start: "top 92%", once: true,
-      onEnter: function (batch) {
-        gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.09, ease: "power3.out", overwrite: true });
-      }
-    });
+    onEnter(cards, function (batch) {
+      gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.09, ease: "power3.out", overwrite: true });
+    }, 6);
 
     var filterTl;
     animateFilter = function (all, show) {
@@ -493,8 +528,8 @@
       filterTl = gsap.timeline();
       if (hide.length) filterTl.to(hide, { autoAlpha: 0, scale: 0.94, duration: 0.22, stagger: 0.02, ease: "power2.in" });
       filterTl.add(function () {
+        // No ScrollTrigger refresh needed: nothing below the gallery is scroll-scrubbed.
         all.forEach(function (c) { c.hidden = show.indexOf(c) < 0; });
-        ST.refresh();
       });
       filterTl.fromTo(show,
         { autoAlpha: 0, y: 26, scale: 0.97 },
@@ -526,7 +561,8 @@
     var clips = $$(".star-clip", sec);
     var counts = $$(".count", sec);
 
-    var tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 70%", once: true } });
+    var tl = gsap.timeline({ paused: true });
+    onEnter([sec], function () { tl.play(); }, 30);
     if (window.DrawSVGPlugin) tl.from(lines, { drawSVG: "0%", duration: 0.7, stagger: 0.12, ease: "power2.inOut" }, 0);
     tl.from(clips, { attr: { width: 0 }, duration: 0.5, stagger: 0.12, ease: "power2.out" }, 0.35)
       .from(".rating__big", { scale: 0.9, autoAlpha: 0, duration: 0.9, ease: "expo.out" }, 0.1);
@@ -549,7 +585,8 @@
   function setupMap() {
     var map = $(".map");
     if (!map) return;
-    var tl = gsap.timeline({ scrollTrigger: { trigger: map, start: "top 75%", once: true } });
+    var tl = gsap.timeline({ paused: true });
+    onEnter([map], function () { tl.play(); }, 25);
     if (window.DrawSVGPlugin) tl.from(".map__route", { drawSVG: "0%", duration: 1.6, ease: "power2.inOut" }, 0.1);
     tl.from(".map__pin-body", { y: -170, duration: 0.95, ease: "bounce.out" }, 1.1)
       .fromTo(".map__ripple",
@@ -565,20 +602,17 @@
     if (window.SplitText) {
       $$(".section-title.split").forEach(function (t) {
         var split = window.SplitText.create(t, { type: "words", mask: "words" });
-        gsap.from(split.words, {
-          yPercent: 110, duration: 1, stagger: 0.06, ease: "expo.out",
-          scrollTrigger: { trigger: t, start: "top 88%", once: true, pinnedContainer: t.closest(".is-enhanced") || undefined }
-        });
+        gsap.set(split.words, { yPercent: 110 });
+        onEnter([t], function () {
+          gsap.to(split.words, { yPercent: 0, duration: 1, stagger: 0.06, ease: "expo.out" });
+        }, 10);
       });
     }
     var items = $$(".service, .map, .visit__card, .wa-preview, .enquire__form, .rating__caption, .footer__grid > *");
     gsap.set(items, { autoAlpha: 0, y: 36 });
-    ST.batch(items, {
-      start: "top 90%", once: true,
-      onEnter: function (batch) {
-        gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.1, ease: "power3.out", overwrite: true });
-      }
-    });
+    onEnter(items, function (batch) {
+      gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.1, ease: "power3.out", overwrite: true });
+    }, 8);
   }
 
   /* =========================================================

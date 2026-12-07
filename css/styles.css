@@ -1,5 +1,5 @@
 /* =========================================================
-   Durga Furniture concept preview
+   Durga Furniture website
    Mobile first. Animations only move transform and opacity.
    Everything here is readable and usable without JavaScript:
    enhanced layouts switch on only when main.js adds .is-enhanced.
@@ -41,9 +41,8 @@
   --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --gutter: 22px;
-  --ribbon-h: 26px;
   --header-h: 60px;
-  --top-h: calc(var(--ribbon-h) + var(--header-h));
+  --top-h: var(--header-h);
   --bar-h: 58px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --section-y: 88px;
@@ -53,7 +52,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-gutter: stable; }
 html.loading, html.menu-open { overflow: hidden; }
 body {
   margin: 0;
@@ -171,17 +170,9 @@ html.loading .loader { display: grid; }
 }
 
 /* =========================================================
-   TOP BAR: concept ribbon + header
+   TOP BAR: header
    ========================================================= */
 .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; color: var(--cream); }
-.ribbon {
-  height: var(--ribbon-h);
-  display: flex; align-items: center; justify-content: center;
-  padding: 0 12px;
-  background: var(--marigold); color: var(--ink);
-  font-size: .7rem; font-weight: 700; letter-spacing: .03em; text-align: center;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
 .site-header {
   position: relative; height: var(--header-h);
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -311,7 +302,7 @@ html.no-js .menu-btn { display: none; }
 .hero__title em { font-style: italic; font-weight: 340; color: var(--marigold-soft); }
 .hero__lede { font-size: 1rem; line-height: 1.5; max-width: 34ch; opacity: .9; margin-bottom: 22px; }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
-.hero__ctas .btn { flex: 1 1 0; min-width: 140px; }
+.hero__ctas .btn { flex: 1 1 0; min-width: 136px; padding: 0 1rem; white-space: nowrap; }
 .hero__facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .82rem; color: rgba(245, 237, 225, .85); }
 .hero__facts li { display: flex; align-items: center; gap: 7px; }
 .hero__facts strong { color: var(--cream); }
@@ -487,7 +478,7 @@ html.no-js .menu-btn { display: none; }
 .card__link:hover .card__media img { transform: scale(1.06); }
 .card__inner::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(20, 12, 9, 0) 45%, rgba(20, 12, 9, .85) 100%);
+  background: linear-gradient(180deg, rgba(20, 12, 9, 0) 30%, rgba(20, 12, 9, .55) 62%, rgba(20, 12, 9, .92) 100%);
 }
 .card__sample { position: absolute; top: 10px; left: 10px; z-index: 2; }
 .card__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 12px; }
@@ -641,7 +632,7 @@ html.no-js .menu-btn { display: none; }
    ========================================================= */
 @media (min-width: 600px) {
   :root { --gutter: 40px; }
-  .ribbon { font-size: .75rem; }
+
   .hero__ctas .btn { flex: 0 0 auto; }
   .services__grid { grid-template-columns: repeat(2, 1fr); }
   .cats__list { grid-template-columns: repeat(2, 1fr); }
