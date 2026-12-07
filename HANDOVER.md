@@ -47,6 +47,17 @@ Nothing below was invented, but each item needs the owner's OK.
     Phatak, Nirankari Bhawan Rd, Subhash Nagar) sit where the owner expects, relative
     to each other.
 
+## Adding Google reviews
+
+The rating section has a "What customers say on Google" row. It stays hidden until
+reviews are added.
+
+1. Open the store's Google listing and pick 3 to 6 short, real reviews (1 to 4 sentences).
+2. In `js/data.js`, add each one to `reviews`, copied word for word:
+   `{ name: "Name S.", rating: 5, when: "2 months ago", text: "Exact review text." }`
+3. Use the name as Google shows it (first name and last initial is fine). Don't edit or
+   shorten a review's meaning. Long reviews get a "Read more" link automatically.
+
 ## Editing content
 
 - **Products and gallery:** `js/data.js`. Each product has a category, title, image

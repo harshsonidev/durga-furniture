@@ -21,6 +21,14 @@ window.DURGA = {
     rating: { value: 4.9, count: 577, source: "Google", asOf: "December 2026" }
   },
 
+  // Google reviews shown under the rating. The section stays hidden while this is empty.
+  // Paste REAL reviews only, word for word from the store's Google listing, with the name
+  // as Google shows it (first name and last initial is fine). Never write, edit or
+  // shorten a review's meaning. Pick reviews that are 1 to 4 sentences long.
+  // Example shape (do not publish this example):
+  //   { name: "Name S.", rating: 5, when: "2 months ago", text: "Exact review text." }
+  reviews: [],
+
   // Gallery filter order. Beds, Dining and Wardrobes are not yet confirmed.
   categories: [
     { id: "sofas", name: "Sofas", status: "confirmed" },

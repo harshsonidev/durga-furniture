@@ -485,7 +485,7 @@ html.no-js .menu-btn { display: none; }
     repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 18px, rgba(255, 255, 255, .03) 30px, rgba(0, 0, 0, .12) 44px),
     linear-gradient(180deg, #7a2530, #4a0f16);
 }
-.rating__inner { display: grid; justify-items: center; }
+.rating__inner { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .stars { width: min(300px, 78vw); height: auto; margin: 6px auto 26px; overflow: visible; }
 .star-fill { fill: var(--marigold); }
 .star-line { fill: none; stroke: var(--marigold-soft); stroke-width: 1.1; stroke-linejoin: round; }
@@ -497,6 +497,54 @@ html.no-js .menu-btn { display: none; }
 .rating__reviews { font-size: 1.15rem; margin-top: 14px; }
 .rating__reviews .count { font-weight: 700; color: var(--marigold-soft); font-variant-numeric: tabular-nums; }
 .rating__caption { opacity: .7; font-size: .88rem; margin: 8px 0 30px; }
+
+/* Google reviews: swipeable row on phones, grid on desktop */
+.reviews { width: 100%; margin: 6px 0 34px; text-align: left; }
+.reviews[hidden] { display: none; }
+.reviews__title {
+  font-family: var(--serif); font-style: italic; font-size: 1.35rem; text-align: center;
+  color: var(--marigold-soft); margin-bottom: 18px;
+}
+.reviews__track {
+  list-style: none; display: flex; align-items: flex-start; gap: 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter) 14px;
+  scroll-padding: 0 var(--gutter); scrollbar-width: none;
+}
+.reviews__track::-webkit-scrollbar { display: none; }
+.review {
+  flex: 0 0 min(84%, 340px); scroll-snap-align: start;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 22px 20px 20px; border-radius: 18px;
+  background: rgba(20, 6, 9, .28); border: 1px solid rgba(245, 237, 225, .14);
+  box-shadow: 0 20px 40px -28px rgba(0, 0, 0, .6);
+}
+.review__stars { display: flex; gap: 3px; color: var(--marigold); }
+.review__stars .icon { width: 16px; height: 16px; }
+.review__text { margin: 0; position: relative; }
+.review__text p {
+  font-size: .98rem; line-height: 1.6; color: rgba(245, 237, 225, .92);
+  display: -webkit-box; -webkit-line-clamp: 6; line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.review.is-open .review__text p { -webkit-line-clamp: unset; line-clamp: unset; display: block; }
+.review__text::before {
+  content: "\201C"; position: absolute; top: -.55em; right: -4px;
+  font-family: var(--serif); font-size: 4.2rem; line-height: 1; color: rgba(227, 162, 47, .28);
+}
+.review__more {
+  align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--marigold-soft); font-weight: 700; font-size: .85rem; min-height: 32px;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.review__more[hidden] { display: none; }
+.review__by { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 6px; }
+.review__avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--marigold); color: var(--ink); font-weight: 700;
+}
+.review__by strong { display: block; font-size: .95rem; }
+.review__by small { display: block; font-size: .75rem; opacity: .65; }
 
 /* =========================================================
    7. VISIT US
@@ -714,6 +762,14 @@ html.no-js .menu-btn { display: none; }
     opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .45s var(--ease-out);
   }
   .card__link:hover .card__cta, .card__link:focus-visible .card__cta { opacity: 1; transform: none; }
+
+  /* reviews */
+  .reviews { max-width: 1100px; margin-bottom: 44px; }
+  .reviews__track {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;
+    align-items: stretch; overflow: visible; margin: 0; padding: 0;
+  }
+  .review { flex: none; }
 
   /* visit + enquire */
   .visit__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; align-items: center; }

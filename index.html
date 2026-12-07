@@ -441,6 +441,11 @@
           <p class="rating__reviews"><span class="count" data-to="577" data-decimals="0">577</span> Google reviews</p>
         </div>
         <p class="rating__caption">Average rating on Google, as of December 2026.</p>
+        <!-- Google reviews: rendered from js/data.js (reviews). Stays hidden while the list is empty. -->
+        <div class="reviews" id="reviews-list" hidden>
+          <h3 class="reviews__title">What customers say on Google</h3>
+          <ul class="reviews__track"></ul>
+        </div>
         <a class="btn btn--light" href="https://www.google.com/maps/search/?api=1&amp;query=Durga%20Furniture%2C%20Subhash%20Nagar%2C%20Hisar" target="_blank" rel="noopener">
           Read the reviews on Google
           <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>

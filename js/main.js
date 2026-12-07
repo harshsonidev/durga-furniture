@@ -59,6 +59,7 @@
   safe("header", setupHeader);
   safe("menu", setupMenu);
   safe("gallery", renderGallery);
+  safe("reviews", renderReviews);
   safe("enquiry form", setupEnquiry);
   safe("open status", setupOpenStatus);
 
@@ -267,6 +268,42 @@
       }
       if (animateFilter) animateFilter(cards, show);
       else cards.forEach(function (c) { c.hidden = show.indexOf(c) < 0; });
+    });
+  }
+
+  /* =========================================================
+     GOOGLE REVIEWS: real reviews pasted into data.js; hidden when there are none
+     ========================================================= */
+  function renderReviews() {
+    var wrap = $("#reviews-list");
+    var list = (DATA.reviews || []).filter(function (r) { return r && r.text && r.name; });
+    if (!wrap || !list.length) return;
+    var track = $(".reviews__track", wrap);
+    var star = '<svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>';
+
+    track.innerHTML = list.map(function (r) {
+      var n = Math.max(0, Math.min(5, Math.round(r.rating || 5)));
+      return '<li class="review">' +
+        '<p class="review__stars" role="img" aria-label="' + n + ' out of 5 stars">' + new Array(n + 1).join(star) + "</p>" +
+        '<blockquote class="review__text"><p>' + esc(r.text) + "</p></blockquote>" +
+        '<button class="review__more" type="button" hidden>Read more</button>' +
+        '<p class="review__by"><span class="review__avatar" aria-hidden="true">' + esc(r.name.trim().charAt(0).toUpperCase()) + "</span>" +
+          "<span><strong>" + esc(r.name) + "</strong><small>Google review" + (r.when ? " &middot; " + esc(r.when) : "") + "</small></span></p>" +
+        "</li>";
+    }).join("");
+    wrap.hidden = false;
+
+    // "Read more" only on reviews that are actually cut off.
+    $$(".review", track).forEach(function (card) {
+      var text = $(".review__text p", card); // the clamped element
+      var btn = $(".review__more", card);
+      if (text.scrollHeight > text.clientHeight + 2) {
+        btn.hidden = false;
+        btn.addEventListener("click", function () {
+          var open = card.classList.toggle("is-open");
+          btn.textContent = open ? "Show less" : "Read more";
+        });
+      }
     });
   }
 
@@ -605,7 +642,7 @@
         }, 10);
       });
     }
-    var items = $$(".service, .map, .visit__card, .wa-preview, .enquire__form, .rating__caption, .footer__grid > *");
+    var items = $$(".service, .review, .map, .visit__card, .wa-preview, .enquire__form, .rating__caption, .footer__grid > *");
     gsap.set(items, { autoAlpha: 0, y: 36 });
     onEnter(items, function (batch) {
       gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.1, ease: "power3.out", overwrite: true });
