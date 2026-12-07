@@ -106,13 +106,6 @@ button { font: inherit; }
 .section-title em { font-style: italic; font-weight: 340; color: var(--maroon); }
 .section-title--light em { color: var(--marigold-soft); }
 
-.badge {
-  display: inline-block; vertical-align: middle;
-  padding: 3px 8px; border-radius: 999px;
-  font: 700 .58rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase;
-  white-space: nowrap;
-}
-.badge--tbc { background: rgba(227, 162, 47, .16); color: var(--marigold-soft); border: 1px solid rgba(227, 162, 47, .55); }
 
 /* ---------- Buttons (press effect in CSS; magnetic pull in JS on mouse devices) ---------- */
 .btn {
@@ -262,12 +255,6 @@ html.no-js .menu-btn { display: none; }
     rgba(20, 12, 9, .5) 0%, rgba(20, 12, 9, 0) 26%,
     rgba(20, 12, 9, .12) 42%, rgba(20, 12, 9, .78) 70%, rgba(20, 12, 9, .94) 100%);
 }
-.sample-tag, .card__sample {
-  padding: 4px 8px; border-radius: 4px;
-  background: rgba(20, 12, 9, .62); color: var(--cream);
-  font-size: .6rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-}
-.sample-tag { position: absolute; z-index: 1; top: calc(var(--top-h) + 10px); right: calc(var(--gutter) + 10px); }
 
 /* Curtains: velvet panels; pleats compress as each panel scales towards its edge.
    Default state is OPEN, so the room is visible if JavaScript never runs. */
@@ -480,7 +467,6 @@ html.no-js .menu-btn { display: none; }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(20, 12, 9, 0) 30%, rgba(20, 12, 9, .55) 62%, rgba(20, 12, 9, .92) 100%);
 }
-.card__sample { position: absolute; top: 10px; left: 10px; z-index: 2; }
 .card__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 12px; }
 .card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
 .card__cat { font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--marigold-soft); }

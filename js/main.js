@@ -230,25 +230,23 @@
     if (filtersEl) {
       filtersEl.innerHTML = filters.map(function (f) {
         return '<button class="filter" type="button" data-filter="' + esc(f.id) + '" aria-pressed="' + (f.id === "all") + '">' +
-          esc(f.name) + (f.status === "tbc" ? "<small>TBC</small>" : "") + "</button>";
+          esc(f.name) + "</button>";
       }).join("");
     }
 
     grid.innerHTML = products.map(function (p) {
       var c = catById[p.category] || { name: p.category };
       var msg = "Hello Durga Furniture, I saw this style on your website: \"" + p.title + "\" (" + c.name +
-        ", sample photo). Can you make or supply something similar?";
+        "). Can you make or supply something similar?";
       return '<li class="card" data-cat="' + esc(p.category) + '">' +
         '<a class="card__link" href="' + esc(waLink(msg)) + '" target="_blank" rel="noopener" aria-label="' +
-          esc(p.title + ". " + c.name + (c.status === "tbc" ? ", to be confirmed" : "") + ". Sample image. Ask about this style on WhatsApp") + '">' +
+          esc(p.title + ". " + c.name + ". Ask about this style on WhatsApp") + '">' +
           '<div class="card__inner">' +
             '<div class="card__media"><img src="' + esc(p.img) + '-480.webp" srcset="' + esc(p.img) + "-480.webp 480w, " + esc(p.img) +
               '-900.webp 900w" sizes="(min-width: 900px) 30vw, 48vw" width="' + p.w + '" height="' + p.h + '" alt="' + esc(p.alt) +
               '" loading="lazy" decoding="async"></div>' +
-            (p.sample ? '<span class="card__sample">Sample image</span>' : "") +
             '<div class="card__body">' +
-              '<div class="card__meta"><span class="card__cat">' + esc(c.name) + "</span>" +
-                (c.status === "tbc" ? '<span class="badge badge--tbc">To be confirmed</span>' : "") + "</div>" +
+              '<div class="card__meta"><span class="card__cat">' + esc(c.name) + "</span></div>" +
               '<h3 class="card__title">' + esc(p.title) + "</h3>" +
               '<span class="card__cta">Ask about this style <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span>' +
             "</div>" +
@@ -377,7 +375,6 @@
       .from(".hero__lede", { y: 20, autoAlpha: 0, duration: 0.9 }, 1.0)
       .from(".hero__ctas .btn", { y: 22, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 1.12)
       .from(".hero__facts li", { y: 12, autoAlpha: 0, duration: 0.7, stagger: 0.08 }, 1.25)
-      .from(".sample-tag", { autoAlpha: 0, duration: 0.6 }, 1.4)
       .from(".scroll-cue", { autoAlpha: 0, y: 12, duration: 0.7 }, 1.5)
       .from(".mobile-cta", { yPercent: 110, duration: 0.8 }, 1.3);
     return tl;

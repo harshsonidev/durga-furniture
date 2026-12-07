@@ -27,9 +27,10 @@ Nothing below was invented, but each item needs the owner's OK.
    their exact Google Maps share link, use that instead.
 
 **What they sell**
-6. **Beds, Dining and Wardrobes** are shown as "To be confirmed". If they make or sell
-   them, remove the badges: `status: "tbc"` becomes `"confirmed"` in `js/data.js`, then
-   delete the `badge--tbc` spans and the "TBC" chips in `index.html`.
+6. **Beds, Dining and Wardrobes** are now shown without any "to be confirmed" note. Check
+   that they make or sell these. If not, remove them from `index.html` (categories and
+   enquiry chips) and from `js/data.js`. They are still marked `status: "tbc"` in
+   `js/data.js` as a reminder.
 7. Is "Furniture maker & store" the right description? Do they make sofas themselves?
 8. Custom process wording (sketch, wood frame, cushioning, finished and installed): is
    this how their custom work actually goes?
@@ -37,8 +38,9 @@ Nothing below was invented, but each item needs the owner's OK.
 10. Curtains: do they stitch them, supply them, or both?
 
 **Photos and brand**
-11. All photos are free stock photos labelled "Sample image". Ask for **their own photos**
-    of real pieces and the store front. Swap them into `js/data.js` and set `sample: false`.
+11. All photos are free stock photos, and the page no longer labels them. Ask for
+    **their own photos** of real pieces and the store front, and swap them in before the
+    site goes public (`js/data.js` for the gallery, `assets/img/hero-*` for the hero).
 12. The logo is a placeholder (a drawn sofa plus "Durga Furniture"). Ask for their logo,
     if they have one.
 13. The map is a drawn illustration, not to scale. Check that the landmarks (Oil Depot
@@ -56,14 +58,14 @@ Nothing below was invented, but each item needs the owner's OK.
 - **Animations:** `js/main.js`, one function per section.
 
 Rules to keep: no prices, testimonials, years in business or awards unless the owner
-provides them in writing. Keep the "Sample image" label on any stock photo.
+provides them in writing.
 
 ## Before it goes live online
 
 - Remove `<meta name="robots" content="noindex, nofollow">` in `index.html` so Google can
   list the site. Leave it in until the owner has approved everything above.
-- Replace the stock photos with the store's own photos, or keep the "Sample image"
-  labels.
+- Replace the stock photos with the store's own photos. Customers would otherwise take
+  the stock photos for the store's own work.
 - Update `CREDITS.md` if any photos change.
 - Any static host works (Netlify, GitHub Pages, Cloudflare Pages, or plain web hosting).
   Upload the whole folder.

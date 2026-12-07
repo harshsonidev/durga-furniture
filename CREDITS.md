@@ -4,7 +4,7 @@ Every third-party asset used on this site, where it came from, and its licence.
 All files are stored locally in this folder. The site makes no requests to other servers,
 except the WhatsApp, phone and Google Maps links that a visitor taps.
 
-## Photos (labelled "Sample image" on the site)
+## Photos
 
 All photos are from [Pexels](https://www.pexels.com) under the
 [Pexels Licence](https://www.pexels.com/license/): free to use for commercial and
@@ -16,8 +16,9 @@ The uploaders were checked when the photos were chosen (December 2026). None is 
 furniture brand or store. No images were taken from other furniture businesses,
 Google Maps or Google Images.
 
-They are stock photos, **not Durga Furniture's own products**, and are labelled
-"Sample image" wherever they appear. Each was resized and compressed to WebP
+They are stock photos, **not Durga Furniture's own products**. The page no longer labels
+them, so replace them with the store's own photos before the site goes public. Each was
+resized and compressed to WebP
 (quality 68 to 70), in two sizes for responsive loading.
 
 | File(s) | Used for | Photographer | Source |
